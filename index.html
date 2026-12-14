@@ -848,8 +848,7 @@
     <div class="video-grid">
       <div class="video-side reveal">
         <div class="video-shell">
-          <video id="filmVideo" autoplay muted loop playsinline controls preload="metadata">
-            <source src="huozhe.mp4" type="video/mp4" />
+          <video id="filmVideo" autoplay muted loop playsinline controls preload="none" poster="huozhe-poster.jpg" data-src="huozhe.mp4?v=2">
             你的浏览器不支持视频播放
           </video>
         </div>
@@ -908,7 +907,7 @@
       <article class="still reveal" style="--d:0s">
         <div class="still-visual">
           <canvas width="360" height="640" role="img" aria-label="分镜1 抽象画面"></canvas>
-          <img class="still-img" src="huozhe1.jpg" alt="分镜1" loading="lazy" decoding="async" onerror="this.remove()" />
+          <img class="still-img" src="huozhe1.jpg?v=2" alt="分镜1" loading="lazy" decoding="async" onerror="this.remove()" />
           <span class="still-no">01</span>
           <span class="still-tag">FRAME 01</span>
         </div>
@@ -921,7 +920,7 @@
       <article class="still reveal" style="--d:.06s">
         <div class="still-visual">
           <canvas width="360" height="640" role="img" aria-label="分镜2 抽象画面"></canvas>
-          <img class="still-img" src="huozhe2.jpg" alt="分镜2" loading="lazy" decoding="async" onerror="this.remove()" />
+          <img class="still-img" src="huozhe2.jpg?v=2" alt="分镜2" loading="lazy" decoding="async" onerror="this.remove()" />
           <span class="still-no">02</span>
           <span class="still-tag">FRAME 02</span>
         </div>
@@ -934,7 +933,7 @@
       <article class="still reveal" style="--d:.12s">
         <div class="still-visual">
           <canvas width="360" height="640" role="img" aria-label="分镜3 抽象画面"></canvas>
-          <img class="still-img" src="huozhe3.jpg" alt="分镜3" loading="lazy" decoding="async" onerror="this.remove()" />
+          <img class="still-img" src="huozhe3.jpg?v=2" alt="分镜3" loading="lazy" decoding="async" onerror="this.remove()" />
           <span class="still-no">03</span>
           <span class="still-tag">FRAME 03</span>
         </div>
@@ -947,7 +946,7 @@
       <article class="still reveal" style="--d:.18s">
         <div class="still-visual">
           <canvas width="360" height="640" role="img" aria-label="分镜4 抽象画面"></canvas>
-          <img class="still-img" src="huozhe4.jpg" alt="分镜4" loading="lazy" decoding="async" onerror="this.remove()" />
+          <img class="still-img" src="huozhe4.jpg?v=2" alt="分镜4" loading="lazy" decoding="async" onerror="this.remove()" />
           <span class="still-no">04</span>
           <span class="still-tag">FRAME 04</span>
         </div>
@@ -960,7 +959,7 @@
       <article class="still reveal" style="--d:.24s">
         <div class="still-visual">
           <canvas width="360" height="640" role="img" aria-label="分镜5 抽象画面"></canvas>
-          <img class="still-img" src="huozhe5.jpg" alt="分镜5" loading="lazy" decoding="async" onerror="this.remove()" />
+          <img class="still-img" src="huozhe5.jpg?v=2" alt="分镜5" loading="lazy" decoding="async" onerror="this.remove()" />
           <span class="still-no">05</span>
           <span class="still-tag">FRAME 05</span>
         </div>
@@ -973,7 +972,7 @@
       <article class="still reveal" style="--d:.3s">
         <div class="still-visual">
           <canvas width="360" height="640" role="img" aria-label="分镜6 抽象画面"></canvas>
-          <img class="still-img" src="huozhe6.jpg" alt="分镜6" loading="lazy" decoding="async" onerror="this.remove()" />
+          <img class="still-img" src="huozhe6.jpg?v=2" alt="分镜6" loading="lazy" decoding="async" onerror="this.remove()" />
           <span class="still-no">06</span>
           <span class="still-tag">FRAME 06</span>
         </div>
@@ -986,7 +985,7 @@
       <article class="still reveal" style="--d:.36s">
         <div class="still-visual">
           <canvas width="360" height="640" role="img" aria-label="分镜7 抽象画面"></canvas>
-          <img class="still-img" src="huozhe7.jpg" alt="分镜7" loading="lazy" decoding="async" onerror="this.remove()" />
+          <img class="still-img" src="huozhe7.jpg?v=2" alt="分镜7" loading="lazy" decoding="async" onerror="this.remove()" />
           <span class="still-no">07</span>
           <span class="still-tag">FRAME 07</span>
         </div>
@@ -1487,7 +1486,32 @@
       }
     };
     video.addEventListener('canplay', tryPlay, { once:true });
-    tryPlay();
+
+    // 视频接近视口时才加载，避免首屏被 4.8MB 视频拖慢
+    var lazySrc = video.getAttribute('data-src');
+    if (lazySrc){
+      var loadVideo = function(){
+        if (video.getAttribute('src')) return;
+        video.src = lazySrc;
+        video.load();
+        tryPlay();
+      };
+      if ('IntersectionObserver' in window){
+        var vio = new IntersectionObserver(function(entries){
+          entries.forEach(function(en){
+            if (en.isIntersecting){
+              loadVideo();
+              vio.disconnect();
+            }
+          });
+        }, { rootMargin: '320px 0px' });
+        vio.observe(video);
+      } else {
+        loadVideo();
+      }
+    } else {
+      tryPlay();
+    }
   }
 
   /* ==========================================================
